@@ -1,0 +1,296 @@
+:root {
+    --ink: #3b2a17;
+    --ink-soft: #6d5535;
+    --red: #8a2a1d;
+    --gold: #b08a4f;
+  }
+  * { box-sizing: border-box; }
+
+  /* ================= ФОН ВСЕЙ СТРАНИЦЫ ================= */
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: #e8dcc4;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px 10px 50px;
+    background-color: #120c08;
+    background-image:
+      radial-gradient(ellipse at 50% 35%, rgba(90,58,30,.35) 0%, rgba(0,0,0,0) 60%),
+      radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,.75) 100%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .38  0 0 0 0 .2  0 0 0 .22 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
+    overflow-x: hidden;
+  }
+
+  /* Зарисовки на заднем плане */
+  .bgdoodles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .doodle {
+    position: absolute;
+    fill: none; stroke: #c9a56a; stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round;
+    opacity: .17;
+    transform: rotate(var(--r, 0deg));
+  }
+  header, .book, .nav, .strip { position: relative; z-index: 1; }
+
+  /* ================= ШАПКА ================= */
+  header { width: min(96vw, 1100px); text-align: center; margin-bottom: 18px; }
+  header h1 {
+    margin: 0;
+    font-family: 'Old Standard TT', serif; font-weight: 700;
+    font-size: clamp(22px, 3.4vw, 36px);
+    letter-spacing: .14em; text-transform: uppercase;
+    color: #ecdcb8; text-shadow: 0 2px 8px rgba(0,0,0,.7);
+  }
+  header p { margin: 4px 0 0; color: #b39a6c; font-style: italic; font-size: 17px; letter-spacing: .05em; }
+  header .orn { color: var(--gold); letter-spacing: .6em; font-size: 14px; margin-top: 4px; }
+
+  /* ================= КНИГА (кожаный переплёт) ================= */
+  .book {
+    width: min(96vw, 1100px);
+    aspect-ratio: 1.45;
+    font-size: clamp(9px, 1.25vw, 14.5px);
+    padding: 1.3em;
+    border-radius: 1em;
+    background-color: #2a1b10;
+    background-image:
+      linear-gradient(135deg, rgba(255,255,255,.05), rgba(0,0,0,.35)),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .6 0'/></filter><rect width='160' height='160' filter='url(%23l)'/></svg>");
+    border: 1px solid #4b3724;
+    box-shadow: 0 35px 80px rgba(0,0,0,.8), inset 0 0 2em rgba(0,0,0,.6);
+  }
+  .book::before {            /* прошивка по краю обложки */
+    content: ""; position: absolute; inset: .45em;
+    border: .14em dashed rgba(206,166,104,.45);
+    border-radius: .8em; pointer-events: none;
+  }
+  .corner { position: absolute; width: 2.4em; height: 2.4em; border: .22em solid var(--gold); opacity: .85; pointer-events: none; }
+  .corner.tl { top: .3em; left: .3em; border-right: 0; border-bottom: 0; border-top-left-radius: .8em; }
+  .corner.tr { top: .3em; right: .3em; border-left: 0; border-bottom: 0; border-top-right-radius: .8em; }
+  .corner.bl { bottom: .3em; left: .3em; border-right: 0; border-top: 0; border-bottom-left-radius: .8em; }
+  .corner.br { bottom: .3em; right: .3em; border-left: 0; border-top: 0; border-bottom-right-radius: .8em; }
+  .ribbon {
+    position: absolute; left: calc(50% + 3em); bottom: -2.3em; width: 1.2em; height: 3.4em; z-index: 6;
+    background: linear-gradient(90deg, #6e1d13, #9c3123, #6e1d13);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  }
+
+  .spread { position: relative; height: 100%; display: grid; grid-template-columns: 1fr 1fr; perspective: 2600px; }
+
+  /* ================= БУМАЖНЫЕ СТРАНИЦЫ ================= */
+  .page {
+    position: relative; overflow: hidden;
+    padding: 2em 2.3em 2.6em;
+    color: var(--ink);
+    background-color: #dcc592;
+    background-image:
+      radial-gradient(circle at 14% 20%, rgba(130,85,30,.20) 0, rgba(130,85,30,0) 3.2em),
+      radial-gradient(circle at 82% 70%, rgba(120,75,25,.18) 0, rgba(120,75,25,0) 4.2em),
+      radial-gradient(circle at 60% 12%, rgba(120,75,25,.12) 0, rgba(120,75,25,0) 2.4em),
+      radial-gradient(circle at 30% 88%, rgba(110,70,20,.16) 0, rgba(110,70,20,0) 3em),
+      radial-gradient(ellipse at center, rgba(255,243,210,.55) 0%, rgba(255,243,210,0) 72%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .24  0 0 0 0 .1  0 0 0 .4 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+  }
+  .page::before {            /* двойная рамка на странице */
+    content: ""; position: absolute; inset: .9em;
+    border: 1px solid rgba(90,58,24,.4);
+    outline: 1px solid rgba(90,58,24,.22); outline-offset: .28em;
+    pointer-events: none;
+  }
+  .page.left {
+    border-radius: .5em 0 0 .5em;
+    box-shadow: inset -2.6em 0 2.4em -1.6em rgba(60,35,10,.6), inset 0 0 2.2em rgba(90,55,15,.45),
+                -.3em .15em 0 #d0ba8c, -.6em .3em 0 #bba470;
+  }
+  .page.right {
+    border-radius: 0 .5em .5em 0;
+    box-shadow: inset 2.6em 0 2.4em -1.6em rgba(60,35,10,.6), inset 0 0 2.2em rgba(90,55,15,.45),
+                .3em .15em 0 #d0ba8c, .6em .3em 0 #bba470;
+  }
+  .page.fadein { animation: fadein .5s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  .inner { position: relative; height: 100%; overflow-y: auto; overflow-x: hidden; padding: 0 .3em; scrollbar-width: thin; scrollbar-color: #8c7048 transparent; }
+  .folio {
+    position: absolute; bottom: 1.25em; font-family: 'Old Standard TT', serif; font-style: italic;
+    font-size: .95em; color: var(--ink-soft);
+  }
+  .page.left .folio { left: 2.6em; }
+  .page.right .folio { right: 2.6em; }
+
+  .runhead {
+    text-align: center; font-family: 'Old Standard TT', serif; font-size: .8em;
+    letter-spacing: .25em; text-transform: uppercase; color: var(--ink-soft);
+    padding-bottom: .5em; margin-bottom: .7em; border-bottom: 1px solid rgba(90,58,24,.3);
+  }
+
+  /* ================= ЛЕВАЯ СТРАНИЦА: ОБЛОЖКА БЛЮДА ================= */
+  .title {
+    margin: .2em 0 0; text-align: center;
+    font-family: 'Old Standard TT', serif; font-weight: 700;
+    font-size: 2.55em; line-height: 1.08; letter-spacing: .03em; text-transform: uppercase;
+  }
+  .subtitle { text-align: center; font-style: italic; font-size: 1.25em; color: var(--ink-soft); margin-top: .15em; }
+  .orn { text-align: center; color: var(--red); font-size: 1.2em; margin: .1em 0 .2em; letter-spacing: .5em; }
+  .meta { display: grid; grid-template-columns: auto 1fr; gap: .05em 1em; margin: .4em 0 1.1em; font-size: 1.12em; font-weight: 600; }
+  .meta dt { font-family: 'Old Standard TT', serif; font-style: italic; color: var(--ink-soft); font-weight: 400; }
+  .meta dd { margin: 0; }
+
+  .photo {
+    position: relative; height: 12.5em; margin: 0 .6em;
+    border: .45em solid #f2e8d0;
+    box-shadow: 0 .5em 1em rgba(0,0,0,.5);
+    transform: rotate(-1.2deg);
+    background: radial-gradient(circle at 50% 40%, #3a2b1c, #17100a);
+  }
+  .photo .ph { position: absolute; inset: 0; display: grid; place-items: center; }
+  .photo .ph svg { width: 7em; height: 7em; fill: none; stroke: #b8935a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+  .photo .pimg { position: absolute; inset: 0; overflow: hidden; }
+  .photo .pimg img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.35) contrast(1.05) saturate(.9); }
+  .photo::before, .photo::after {
+    content: ""; position: absolute; top: -1em; width: 5em; height: 1.7em;
+    background: rgba(226,208,160,.82); box-shadow: 0 .1em .25em rgba(0,0,0,.25); z-index: 2;
+  }
+  .photo::before { left: -1.8em; transform: rotate(-35deg); }
+  .photo::after  { right: -1.8em; transform: rotate(32deg); }
+  .stamp {
+    position: absolute; right: -1.3em; bottom: -1.2em; z-index: 3;
+    padding: .25em .7em; text-align: center;
+    border: .16em double var(--red); color: var(--red);
+    font-family: 'Old Standard TT', serif; text-transform: uppercase; letter-spacing: .16em; font-size: .8em; line-height: 1.25;
+    transform: rotate(-9deg); opacity: .72; mix-blend-mode: multiply; background: rgba(255,255,255,.06);
+  }
+
+  h3.section {
+    margin: 1.3em 0 .45em;
+    font-family: 'Old Standard TT', serif; font-weight: 700; font-size: 1.08em;
+    letter-spacing: .16em; text-transform: uppercase;
+    border-bottom: 3px double rgba(90,58,24,.5); padding-bottom: .25em;
+  }
+  .inner > h3.section:first-child { margin-top: 0; }
+  p.bg { margin: 0; font-weight: 600; font-size: 1.12em; line-height: 1.32; }
+  p.dropcap::first-letter {
+    font-family: 'Old Standard TT', serif; font-weight: 700; color: var(--red);
+    float: left; font-size: 3.1em; line-height: .78; padding: .06em .1em 0 0;
+  }
+  .corner-doodle { position: absolute; right: 1.6em; bottom: 1.6em; width: 5em; height: 5em; fill: none; stroke: #6d5535; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .28; }
+
+  /* ================= ИНГРЕДИЕНТЫ ================= */
+  h4.grp {
+    margin: .85em 0 .15em;
+    font-family: 'Old Standard TT', serif; font-style: italic; font-weight: 400; font-size: 1.12em; color: var(--red);
+    border-bottom: 1px dotted rgba(90,58,24,.5);
+  }
+  ul.ing { list-style: none; margin: 0; padding: 0; }
+  ul.ing li {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    font-family: 'Caveat', cursive; font-size: 1.32em; line-height: 1.12; padding: .06em 0;
+  }
+  ul.ing .nm { flex: 0 1 auto; }
+  ul.ing .lead { flex: 1 1 .6em; min-width: .6em; border-bottom: 1px dotted rgba(90,58,24,.55); margin: 0 .35em; transform: translateY(-.22em); }
+  ul.ing .am { flex: none; font-weight: 700; color: #2a1b0c; }
+
+  /* Винтажный прикреплённый листок */
+  .slip {
+    flex: none; position: relative;
+    margin: 0 0 0 .8em; padding: .05em .55em .1em;
+    background: #f2e3b8; color: #4a2f14;
+    font-family: 'Caveat', cursive; font-size: .72em; line-height: 1.05; white-space: nowrap;
+    transform: rotate(-3deg);
+    box-shadow: 0 .14em .3em rgba(0,0,0,.4), inset 0 0 .5em rgba(160,115,50,.25);
+    align-self: center;
+  }
+  .slip::before {
+    content: ""; position: absolute; top: -.4em; left: 50%; width: .62em; height: .62em; margin-left: -.31em; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e2604a, #6a190f 70%);
+    box-shadow: 0 .12em .16em rgba(0,0,0,.55);
+  }
+  .measures { display: flex; justify-content: center; margin: 1.2em 0 .2em; }
+  .measures .slip { font-size: .95em; padding: .2em .9em .25em; white-space: normal; text-align: center; }
+
+  .equip {
+    position: relative; margin: 1.3em .3em .2em; padding: .75em 1em .7em;
+    background: #efdfb2; transform: rotate(-.9deg);
+    box-shadow: 0 .25em .6em rgba(0,0,0,.4), inset 0 0 .8em rgba(150,105,40,.25);
+    font-weight: 600; font-size: 1.02em; line-height: 1.28;
+  }
+  .equip::before {
+    content: ""; position: absolute; top: -.45em; left: 1.2em; width: .8em; height: .8em; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e2604a, #6a190f 70%); box-shadow: 0 .14em .2em rgba(0,0,0,.55);
+  }
+  .equip b { font-family: 'Old Standard TT', serif; font-style: italic; font-weight: 400; color: var(--red); }
+
+  /* ================= ШАГИ ================= */
+  ol.steps { list-style: none; margin: 0; padding: 0; }
+  ol.steps li { display: flex; gap: .85em; margin-bottom: .95em; }
+  .num {
+    flex: 0 0 2.2em; height: 2.2em; display: grid; place-items: center;
+    border: .13em solid var(--red); border-radius: 50%;
+    font-family: 'Old Standard TT', serif; font-weight: 700; font-size: 1.05em; color: var(--red);
+    background: rgba(255,255,255,.1); margin-top: .1em;
+  }
+  ol.steps h5 { margin: 0 0 .1em; font-family: 'Old Standard TT', serif; font-style: italic; font-weight: 400; font-size: 1.18em; }
+  ol.steps p { margin: 0; font-weight: 600; font-size: 1.1em; line-height: 1.3; }
+
+  /* ================= СОВЕТЫ, ИСТОЧНИК, КОНЕЦ ================= */
+  ul.tips { list-style: none; margin: 0; padding: 0; }
+  ul.tips li { position: relative; padding-left: 1.5em; margin-bottom: .75em; font-weight: 600; font-size: 1.1em; line-height: 1.3; }
+  ul.tips li::before { content: "✦"; position: absolute; left: .1em; color: var(--red); }
+  .source {
+    margin-top: 1.2em; padding-top: .7em; border-top: 1px solid rgba(90,58,24,.4);
+    font-style: italic; font-size: .98em; line-height: 1.3; color: var(--ink-soft);
+  }
+  .end { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .end svg { width: 11em; height: 11em; fill: none; stroke: #6d5535; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+  .end h3 { font-family: 'Old Standard TT', serif; font-style: italic; font-weight: 400; font-size: 2.1em; margin: .6em 0 .1em; }
+  .end p { margin: 0; letter-spacing: .3em; color: var(--red); font-size: 1.2em; }
+
+  /* ================= ПЕРЕВОРАЧИВАЮЩИЙСЯ ЛИСТ ================= */
+  .leaf {
+    position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
+    transform-origin: left center; transform-style: preserve-3d;
+    transition: transform .95s cubic-bezier(.45,.05,.25,1);
+    display: none; z-index: 5;
+  }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face.back { transform: rotateY(180deg); }
+
+  /* ================= НАВИГАЦИЯ И ЛЕНТА ================= */
+  .nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+  .nav button {
+    background: linear-gradient(#2a1b10, #1a110a); color: #e0cfa6;
+    border: 1px solid #5a432b; padding: 9px 20px; border-radius: 5px; cursor: pointer;
+    font-family: 'Old Standard TT', serif; font-size: 15px; letter-spacing: .05em;
+  }
+  .nav button:hover:not(:disabled) { border-color: #d2a85a; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  #folioLabel { font-family: 'Old Standard TT', serif; font-style: italic; color: #b39a6c; font-size: 15px; min-width: 240px; text-align: center; }
+
+  .strip {
+    width: min(96vw, 1100px); margin-top: 18px; padding: 14px;
+    background: linear-gradient(#1d140c, #120b07); border: 1px solid #4d3a26; border-radius: 10px;
+  }
+  .strip h2 { margin: 0 0 10px 4px; font-family: 'Old Standard TT', serif; font-weight: 400; font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: #c9b48a; }
+  .thumbs { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .thumb {
+    flex: 0 0 150px; background: #0e0905; border: 1px solid #4d3a26; border-radius: 6px; padding: 5px;
+    color: #dccaa0; cursor: pointer; font-family: 'Old Standard TT', serif; font-size: 13px; transition: transform .2s, border-color .2s;
+  }
+  .thumb:hover { transform: translateY(-3px); border-color: #b08a4f; }
+  .thumb.active { border-color: #d2a85a; box-shadow: 0 0 0 1px #d2a85a, 0 0 14px rgba(210,168,90,.35); }
+  .thumb .timg { position: relative; height: 80px; background: radial-gradient(circle at 50% 40%, #3a2b1c, #17100a); margin-bottom: 6px; overflow: hidden; display: grid; place-items: center; }
+  .thumb .timg svg { width: 46px; height: 46px; fill: none; stroke: #b8935a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+  .thumb .timg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: sepia(.35); }
+
+  /* ================= ТЕЛЕФОНЫ И ПЛАНШЕТЫ ================= */
+  @media (max-width: 900px) {
+    .book { aspect-ratio: auto; font-size: 15px; padding: .9em; }
+    .spread { grid-template-columns: 1fr; }
+    .leaf { display: none !important; }
+    .page.left  { border-radius: .5em .5em 0 0; }
+    .page.right { border-radius: 0 0 .5em .5em; }
+    .page { padding-bottom: 3em; }
+    .inner { height: auto; overflow: visible; }
+    .end { height: auto; padding: 2em 0; }
+    .ribbon, .doodle.hide-m { display: none; }
+  }
