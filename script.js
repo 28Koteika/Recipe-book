@@ -1,310 +1,83 @@
+/* =====================================================================
+   ЛОГИКА КНИГИ
+   Тексты рецептов и интерфейса лежат в файле recipes.js (UI и RECIPES).
+   Здесь: сборка страниц, переворот, языки, закладка, масштаб книги.
+   ===================================================================== */
 
-// Текущий язык сайта
-let currentLang = localStorage.getItem("language") || "ru";
-
-// Переводы интерфейса
-const translations = {
-    ru: {
-        siteTitle: "Книга рецептов",
-        siteSubtitle: "Проверенные временем блюда и их секреты",
-        prev: "← Назад",
-        next: "Дальше →",
-        contents: "Оглавление"
-    },
-
-    en: {
-        siteTitle: "Recipe Book",
-        siteSubtitle: "Time-tested dishes and their secrets",
-        prev: "← Previous",
-        next: "Next →",
-        contents: "Contents"
-    },
-
-    pl: {
-        siteTitle: "Książka kucharska",
-        siteSubtitle: "Sprawdzone przepisy i ich sekrety",
-        prev: "← Wstecz",
-        next: "Dalej →",
-        contents: "Spis treści"
-    }
+/* ---------- безопасная работа с localStorage ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
-function setLanguage(lang) {
-    currentLang = lang;
 
-    localStorage.setItem("language", lang);
-
-    // Переводим элементы HTML
-    document.querySelectorAll("[data-i18n]").forEach(element => {
-        const key = element.dataset.i18n;
-
-        if (translations[lang][key]) {
-            element.textContent = translations[lang][key];
-        }
-    });
-
-    // Обновляем активную кнопку
-    document.querySelectorAll(".lang-btn").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.lang === lang
-        );
-    });
-
-    // Здесь позже подключим обновление рецептов
+/* ---------- язык ---------- */
+const LANGS = ["ru", "en", "pl"];
+function detectLang() {
+  const saved = store.get("rb_lang");
+  if (LANGS.includes(saved)) return saved;
+  const n = (navigator.language || "ru").slice(0, 2).toLowerCase();
+  return LANGS.includes(n) ? n : "ru";
 }
-/* =====================================================================
-   ШАГ 1. ВАШИ РЕЦЕПТЫ
-   Чтобы добавить блюдо — скопируйте один блок { ... } целиком, вставьте
-   после запятой и поменяйте текст.
+let lang = detectLang();
+const T = () => UI[lang];
+const R = r => r.l[lang];
 
-   sketch — какая зарисовка рисуется, если нет фото. Варианты:
-   tomato, garlic, wheat, whisk, pin, pot, cherries, chili, mushroom,
-   cutlery, holly, herb.
-
-   img — путь к вашему фото в папке images.
-   В ингредиентах третье значение в строке — это текст листка-подсказки
-   (например "1 стакан = 300 мл"). Его можно не писать.
-   ===================================================================== */
-const recipes = [
-
-/* -------------------------- 1. БОЛОНЬЕЗЕ -------------------------- */
-{
-  name: "Болоньезе", sub: "Ragù alla Bolognese",
-  region: "Болонья, Эмилия-Романья", era: "Рецепт 1982 г., обновлён в 2023", type: "Соус к пасте", serves: "6", time: "≈ 3,5 часа",
-  sketch: "tomato", img: "images/bolognese.jpg", toast: "Приятного аппетита",
-  background: "Главный соус болонской кухни. Итальянская академия кухни официально внесла его рецепт в торговую палату Болоньи в 1982 году и обновила в 2023-м. Это мясное рагу, а не томатный соус с мясом: томатов здесь совсем немного, а главное — время и тихий огонь.",
-  ingredients: [
-    { group: null, items: [
-      ["Говяжий фарш крупного помола", "400 г"],
-      ["Свежая панчетта (не копчёная)", "150 г"],
-      ["Лук репчатый", "½ шт. (≈ 60 г)"],
-      ["Морковь", "1 средняя (≈ 60 г)"],
-      ["Сельдерей, стебель", "1 шт. (≈ 60 г)"],
-      ["Сухое вино, красное или белое", "½ стакана (150 мл)", "1 стакан = 300 мл"],
-      ["Протёртые томаты (пассата)", "200 г"],
-      ["Томатная паста (двойная)", "1 ст. л.", "1 ст. л. = 15 мл"],
-      ["Цельное молоко (по желанию)", "½ стакана (150 мл)", "стакан = 300 мл"],
-      ["Лёгкий бульон, горячий", "≈ 2 стакана (600 мл)", "стакан = 300 мл"],
-      ["Оливковое масло extra virgin", "3 ст. л. (45 мл)", "1 ст. л. = 15 мл"],
-      ["Соль и чёрный перец", "по вкусу"],
-      ["Мускатный орех (по желанию)", "щепотка"]
-    ]}
-  ],
-  equip: "Кастрюля с толстым дном 24–26 см (чугун с эмалью или алюминий), деревянная ложка, острый нож. Овощи не измельчайте блендером.",
-  stepPages: [
-    { title: "Основа соуса", steps: [
-      ["Посуда и нарезка", "Возьмите кастрюлю с толстым дном диаметром 24–26 см: в тонкой соус пригорит. Лук, морковь и сельдерей мелко нарежьте ножом, а не блендером — в блендере они превратятся в кашу и отдадут слишком много воды. Панчетту тоже мелко порубите."],
-      ["Жир и панчетта", "Влейте в холодную кастрюлю масло, добавьте панчетту и поставьте на слабый огонь. Топите, пока она не отдаст жир и не станет полупрозрачной. Подрумянивать её не нужно."],
-      ["Овощи", "Добавьте лук, морковь и сельдерей. Томите на слабом огне и постоянно помешивайте деревянной ложкой, пока овощи не станут мягкими. Цвет они менять не должны: если потемнели, огонь слишком сильный."],
-      ["Мясо", "Прибавьте огонь до среднего, выложите фарш и сразу разомните ложкой на мелкие комочки. Жарьте около 10 минут, не переставая мешать, пока мясо не зашипит и не станет коричневым. Вся влага должна выпариться."]
-    ]},
-    { title: "Томление", steps: [
-      ["Вино", "Влейте вино и варите на среднем огне, пока оно полностью не выпарится и не исчезнет запах спирта. На дне должна остаться почти сухая мясная масса, а не лужа."],
-      ["Томаты и бульон", "Добавьте пассату и томатную пасту, хорошо перемешайте. Влейте стакан кипящего бульона (300 мл), накройте крышкой, оставив щель, и убавьте огонь до минимума: соус должен едва «дышать»."],
-      ["Долгое томление", "Варите 2–3 часа, проверяя каждые 15–20 минут. Когда соус густеет, подливайте горячий бульон по половнику: холодная жидкость остановит варку. На середине срока влейте молоко и дайте ему полностью выпариться, оно смягчает кислинку."],
-      ["Соль и подача", "Солите и перчите только в конце: панчетта и бульон уже солёные, а соус сильно уваривается. По желанию добавьте щепотку мускатного ореха. Готовый соус тёмно-бордовый, густой и блестящий. Классическая подача — с яичной тальятелле."]
-    ]}
-  ],
-  tips: [
-    "Мясо. В Болонье берут говяжью диафрагму (skirt); подойдут также лопатка, грудинка и шея. Допустима смесь говядины и свинины, примерно 60 % говядины.",
-    "Чего не кладут по версии академии: телятину, копчёную панчетту и бекон, чеснок, розмарин, петрушку и другие травы, бренди вместо вина и муку для густоты.",
-    "Чем можно обогатить: куриной печенью и сердечками, свиной колбаской без оболочки, ошпаренным зелёным горошком в конце, замоченными сушёными белыми грибами.",
-    "Хранение: в холодильнике 2–3 дня, хорошо замораживается."
-  ],
-  source: "Составлено по рецепту Итальянской академии кухни (Accademia Italiana della Cucina), депонированному в торговой палате Болоньи 20 апреля 2023 г. Текст пересказан своими словами."
-},
-
-/* -------------------------- 2. ЛАЗАНЬЯ -------------------------- */
-{
-  name: "Лазанья по-болонски", sub: "Lasagne alla Bolognese",
-  region: "Эмилия-Романья", era: "Классическая традиция", type: "Основное блюдо", serves: "8", time: "≈ 5 часов",
-  sketch: "wheat", img: "images/lasagne.jpg", toast: "Приятного аппетита",
-  background: "Лазанья из Болоньи — это тонкие зелёные листы со шпинатом, мясное рагу и нежный бешамель, а не рикотта с моцареллой. Её по традиции готовят на воскресный обед, а лучше всего за день до подачи: слои успевают «подружиться».",
-  ingredients: [
-    { group: "Зелёное тесто", items: [
-      ["Семолина из твёрдой пшеницы", "350 г"],
-      ["Мука 00 (тонкого помола)", "150 г"],
-      ["Шпинат", "250 г (≈ 100 г пюре)"],
-      ["Яйца", "2 шт."],
-      ["Яичные желтки", "3 шт."],
-      ["Семолина для подсыпки", "немного"]
-    ]},
-    { group: "Рагу", items: [
-      ["Говяжий фарш крупного помола", "300 г"],
-      ["Панчетта", "150 г"],
-      ["Морковь, сельдерей, лук", "по 50 г"],
-      ["Красное вино", "100 мл"],
-      ["Томатное пюре", "300 г"],
-      ["Горячий овощной бульон", "≈ 2 стакана (600 мл)", "1 стакан = 300 мл"],
-      ["Оливковое масло", "1 ст. л.", "1 ст. л. = 15 мл"],
-      ["Соль и перец", "по вкусу"]
-    ]},
-    { group: "Бешамель", items: [
-      ["Сливочное масло", "70 г"],
-      ["Мука", "70 г"],
-      ["Цельное молоко", "1 л"],
-      ["Соль, мускатный орех", "щепотка"]
-    ]},
-    { group: "Для сборки", items: [
-      ["Пармезан (Пармиджано-Реджано), тёртый", "270 г"],
-      ["Сливочное масло для формы и верха", "≈ 30 г"],
-      ["Соль для воды", "2 ст. л. на 3 л", "1 ст. л. соли ≈ 15 г"]
-    ]}
-  ],
-  equip: "Глубокая форма ≈ 30×20 см, машинка для пасты или скалка, широкая кастрюля, шумовка, льняное полотенце, венчик. Духовка — 170 °C.",
-  stepPages: [
-    { title: "Часть I. Рагу", steps: [
-      ["Бульон и нарезка", "Заранее вскипятите бульон и держите его горячим на малом огне. Панчетту нарежьте полосками, затем мелко порубите. Морковь, сельдерей и лук мелко нарежьте ножом. В кастрюле с толстым дном нагрейте масло, выложите панчетту и ложкой распределите по дну."],
-      ["Овощи и мясо", "Когда панчетта начнёт румяниться, добавьте овощи и готовьте 5–6 минут. Затем положите фарш, прибавьте огонь и дайте ему как следует подрумяниться. Пока мясо не обжарено и влага не ушла, жидкость не добавляйте."],
-      ["Вино, томат, томление", "Влейте вино и выпарите полностью, затем добавьте томатное пюре. Когда снова закипит, влейте 1–2 половника горячего бульона. Томите под крышкой с щелью 2–3 часа, иногда помешивая и подливая бульон. Посолите и поперчите в конце."]
-    ]},
-    { title: "Часть II. Зелёная паста", steps: [
-      ["Шпинат", "Положите шпинат в сковороду с небольшим количеством воды, накройте крышкой и тушите 5–6 минут, пока не осядет. Откиньте, остудите и сильно отожмите руками: лишняя вода сделает тесто липким. Измельчите блендером в пюре — нужно около 100 г."],
-      ["Замес", "Насыпьте горкой семолину и муку, посередине сделайте углубление. Влейте шпинатное пюре, слегка взбитые яйца и желтки. Начинайте замешивать вилкой от центра к краям, чтобы яйца не вытекли, затем месите руками до однородного плотного теста."],
-      ["Отдых теста", "Заверните тесто в плёнку и оставьте на 30 минут при комнатной температуре. За это время приготовьте бешамель (шаг 8). Открытое тесто быстро сохнет, поэтому не оставляйте его без плёнки."],
-      ["Раскатка", "Отрезайте небольшие куски, остальное держите под плёнкой. Слегка расплющите кусок, подсыпав семолины, и пропускайте через машинку с самой широкой настройки, складывая вдвое. Если липнет, подсыпайте семолину. Доведите до тонкого листа и нарежьте прямоугольниками примерно 30×20 см."]
-    ]},
-    { title: "Часть III. Бешамель и сборка", steps: [
-      ["Бешамель", "Подогрейте молоко, не доводя до кипения. В другой кастрюле растопите масло, всыпьте всю муку сразу и прогрейте 2–3 минуты до золотистого цвета. Вливайте горячее молоко в три приёма, каждый раз тщательно размешивая венчиком. Посолите, добавьте мускат, варите до кремовой густоты. Накройте плёнкой вплотную к поверхности."],
-      ["Варка листов", "В большой кастрюле вскипятите воду с солью. Опускайте листы по одному, варите 30–40 секунд и вынимайте шумовкой. Раскладывайте на льняное полотенце рядом друг с другом, не внахлёст, и слегка промокните: мокрые листы разжижат слои."],
-      ["Форма и первый слой", "Разогрейте духовку до 170 °C (без конвекции). Смажьте дно формы маслом, нанесите тонкий слой бешамеля, затем тонкий слой рагу. Сверху положите первый лист пасты."]
-    ]},
-    { title: "Часть IV. Слои и запекание", steps: [
-      ["Слои", "На лист выложите бешамель, затем рагу и щедро посыпьте пармезаном. Накройте следующим листом. Повторяйте, пока не получится 5 слоёв пасты. Рагу и бешамель наносите тонко: лазанья должна быть лёгкой, а не тяжёлой."],
-      ["Верх", "Последний лист полностью закройте рагу, чтобы он не пересох и не затвердел. Обильно посыпьте пармезаном и разложите сверху маленькие кусочки сливочного масла."],
-      ["Запекание и отдых", "Запекайте 40 минут при 170 °C до золотистой корочки. Перед нарезкой дайте лазанье постоять 10 минут: слои схватятся, и куски не развалятся. Угловые куски с хрустящими краями считаются лучшими."]
-    ]}
-  ],
-  tips: [
-    "Заранее. Рагу хранится в холодильнике 2–3 дня. Собранную лазанью можно держать в холодильнике 1–2 дня и запекать на следующий день: так вкуснее.",
-    "Заморозка. Собирайте из свежих продуктов, плотно заверните, перед запеканием оттаивайте в холодильнике сутки.",
-    "Нет машинки? Раскатайте тесто скалкой как можно тоньше или возьмите готовые листы и варите по инструкции на упаковке.",
-    "Кислинка томата. В конце варки рагу можно добавить немного цельного молока или щепотку сахара.",
-    "Никакой рикотты и моцареллы: слои связывает бешамель."
-  ],
-  source: "Составлено по рецепту «Lasagne alla Bolognese» сайта GialloZafferano (Mondadori Digital). Текст пересказан своими словами."
-},
-
-/* -------------------------- 3. ПУДИНГ -------------------------- */
-{
-  name: "Рождественский пудинг", sub: "Christmas Pudding",
-  region: "Англия", era: "Викторианская классика", type: "Десерт", serves: "8–10", time: "8 ч пропаривания + ночь",
-  sketch: "holly", img: "images/pudding.jpg", toast: "С Рождеством",
-  background: "Тёмный, пряный, набитый сухофруктами пудинг, который пропаривают много часов. В Англии его подают на Рождество, обычно с пылающим бренди. Готовят заранее: после пропаривания он ждёт праздника в прохладном месте, а в сам день его пропаривают ещё раз.",
-  ingredients: [
-    { group: "Для пудинга", items: [
-      ["Говяжий суэт (жир), измельчённый", "110 г"],
-      ["Белые сухари из свежего хлеба", "100 г"],
-      ["Пряная смесь mixed spice", "1 ч. л. (без горки)", "1 ч. л. = 5 мл"],
-      ["Мускатный орех, свежетёртый", "¼ ч. л.", "1 ч. л. = 5 мл"],
-      ["Молотая корица", "щепотка"],
-      ["Тёмный коричневый сахар", "225 г"],
-      ["Султана (светлый изюм)", "110 г"],
-      ["Тёмный изюм", "110 г"],
-      ["Коринка (мелкий тёмный изюм)", "275 г"],
-      ["Цукаты, мелко нарубленные", "25 г"],
-      ["Миндаль, рубленый", "25 г"],
-      ["Небольшое яблоко", "1 шт."],
-      ["Цедра апельсина и лимона", "по ½ плода"],
-      ["Ром", "2 ст. л. (30 мл)", "1 ст. л. = 15 мл"],
-      ["Ячменное вино (barley wine)", "75 мл"],
-      ["Стаут (тёмное пиво)", "75 мл"],
-      ["Яйца", "2 шт."],
-      ["Самоподнимающаяся мука", "50 г"],
-      ["Масло для формы", "немного"]
-    ]},
-    { group: "Для подачи", items: [
-      ["Бренди для фламбе", "1 половник (≈ 100 мл)"],
-      ["Веточка падуба (для украшения)", "1 шт."]
-    ]}
-  ],
-  equip: "Чаша для пудинга на 1,2 л, пергамент, фольга, шпагат, пароварка (или кастрюля с решёткой), большая миска, длинные спички.",
-  stepPages: [
-    { title: "Накануне", steps: [
-      ["Сухая смесь", "Смажьте чашу маслом. В самую большую миску насыпьте суэт, сухари, пряности и сахар и очень тщательно перемешайте, чтобы жир равномерно распределился по сухарям."],
-      ["Фрукты и цедра", "Постепенно вмешайте султану, изюм, коринку, цукаты и миндаль. Затем добавьте совсем мелко нарезанное яблоко (сердцевину уберите, кожуру можно оставить) и тёртую цедру апельсина и лимона."],
-      ["Жидкость", "В отдельной миске смешайте ром, ячменное вино и стаут, вбейте яйца и хорошо взбейте. Влейте в большую миску и тщательно перемешайте. Тесто должно быть жидковатым: при постукивании ложкой о край оно сразу падает с неё. Если гуще, добавьте немного стаута."],
-      ["Загадать желание", "По традиции каждый в семье, особенно дети, должен помешать тесто и загадать желание. Накройте миску и оставьте на ночь: сухофрукты впитают жидкость, вкус соберётся."]
-    ]},
-    { title: "Пропаривание", steps: [
-      ["Мука и чаша", "Утром просейте муку и хорошо вмешайте в тесто. Выложите массу в смазанную чашу и плотно утрамбуйте ложкой, чтобы не осталось воздушных пустот."],
-      ["Крышка", "Накройте чашу двумя слоями пергамента и листом фольги и крепко перевяжите шпагатом (пусть кто-нибудь придержит узел пальцем). Ещё одну петлю из шпагата перекиньте через верх чаши: это ручка, за которую удобно вынимать пудинг."],
-      ["Пропаривание 8 часов", "Поставьте чашу в пароварку над кастрюлей с кипящей водой, огонь слабый. Пропаривайте 8 часов. Следите за водой и примерно в середине срока долейте кипяток из чайника: если вода выкипит, кастрюля пригорит."],
-      ["Хранение", "Дайте пудингу полностью остыть, замените пергамент и фольгу свежими и снова сделайте ручку из шпагата. Храните в прохладном тёмном месте до праздника."]
-    ]},
-    { title: "В день праздника", steps: [
-      ["Повторное пропаривание", "За 2 часа до обеда вскипятите воду в кастрюле, поставьте сверху пароварку и убавьте огонь. Пропаривайте пудинг ещё 2 часа, периодически проверяя воду."],
-      ["На блюдо", "Выньте чашу, снимите обёртку. Пройдитесь палитровым ножом по краю между пудингом и стенкой чаши и переверните на тёплое блюдо. Украсьте веточкой падуба."],
-      ["Фламбе", "Нагрейте половник бренди на огне, снимите с огня и подожгите длинной спичкой. Горящий половник поставьте на пудинг, а лить бренди начинайте уже за столом, медленно, по бокам. Не наклоняйтесь над пламенем. Подавайте с ромовым соусом или масляным кремом."]
-    ]}
-  ],
-  tips: [
-    "Остатки можно завернуть в фольгу и разогреть в духовке на следующий день.",
-    "Если форм две, по 570 мл, время пропаривания остаётся прежним: 8 часов.",
-    "Мини-порции в подарок: восемь форм по 175 мл. Пропаривайте 3 часа, а перед подачей ещё час.",
-    "Ячменное вино можно заменить тёмным крепким элем.",
-    "Горящий пудинг не носят по комнате: подожгли уже на столе, и пламя гаснет само."
-  ],
-  source: "Составлено по рецепту Делии Смит «Traditional Christmas Pudding» из книги «Delia’s Happy Christmas». Текст пересказан своими словами."
-}
-
-];
-
-/* =====================================================================
-   ШАГ 2. КАК СТРАНИЦЫ СТРОЯТСЯ ИЗ ДАННЫХ
-   ===================================================================== */
+/* ---------- сборка страниц ---------- */
 const sk = id => `<svg viewBox="0 0 100 100"><use href="#d-${id}"/></svg>`;
 const wrap = (inner, folio) => `<div class="inner">${inner}</div><div class="folio">${folio}</div>`;
 
-function coverPage(r, n, ri) {
+function coverPage(rec, n, ri) {
+  const r = R(rec), t = T();
   return wrap(`
-    <div class="runhead">Книга рецептов · Блюдо № ${ri + 1}</div>
+    <div class="runhead">${t.runhead} ${ri + 1}</div>
     <h2 class="title">${r.name}</h2>
     <div class="subtitle">${r.sub}</div>
     <div class="orn">❦</div>
     <dl class="meta">
-      <dt>Регион:</dt><dd>${r.region}</dd>
-      <dt>Эпоха:</dt><dd>${r.era}</dd>
-      <dt>Тип:</dt><dd>${r.type}</dd>
-      <dt>Порций:</dt><dd>${r.serves}</dd>
-      <dt>Время:</dt><dd>${r.time}</dd>
+      <dt>${t.region}</dt><dd>${r.region}</dd>
+      <dt>${t.era}</dt><dd>${r.era}</dd>
+      <dt>${t.type}</dt><dd>${r.type}</dd>
+      <dt>${t.serves}</dt><dd>${rec.serves}</dd>
+      <dt>${t.time}</dt><dd>${r.time}</dd>
     </dl>
     <div class="photo">
-      <div class="ph">${sk(r.sketch)}</div>
-      <div class="pimg"><img src="${r.img}" alt="${r.name}" onerror="this.remove()"></div>
-      <div class="stamp">Рецепт<br>проверен</div>
+      <div class="ph">${sk(rec.sketch)}</div>
+      <div class="pimg"><img src="${rec.img}" alt="${r.name}" onerror="this.remove()"></div>
+      <div class="stamp">${t.stamp}</div>
     </div>
-    <h3 class="section">Предыстория</h3>
+    <h3 class="section">${t.history}</h3>
     <p class="bg dropcap">${r.background}</p>
   `, n);
 }
 
-function ingredientsPage(r, n) {
+function ingredientsPage(rec, n) {
+  const r = R(rec), t = T();
   const groups = r.ingredients.map(g => {
     const items = g.items.map(([name, amount]) => `
       <li><span class="nm">${name}</span><span class="lead"></span><span class="am">${amount}</span></li>`).join("");
     return (g.group ? `<h4 class="grp">${g.group}</h4>` : "") + `<ul class="ing">${items}</ul>`;
   }).join("");
-
-  /* Один листок с мерами внизу страницы: только те меры, что есть в рецепте */
-  const all = r.ingredients.flatMap(g => g.items.map(i => i[1])).join(" ");
-  const measures = [];
-  if (all.includes("стакан")) measures.push("1 стакан = 300 мл");
-  if (all.includes("ст. л.")) measures.push("1 ст. ложка = 15 мл");
-  if (all.includes("ч. л."))  measures.push("1 ч. ложка = 5 мл");
-  const slip = measures.length ? `<div class="measures"><span class="slip">${measures.join(" &nbsp;·&nbsp; ")}</span></div>` : "";
-
+  const measures = rec.units.map(u => t.measures[u]);
+  const slip = measures.length
+    ? `<div class="measures"><span class="slip">${measures.join(" &nbsp;·&nbsp; ")}</span></div>` : "";
+  /* Длинные списки (много строк) печатаем компактнее, чтобы страница не переполнялась */
+  const count = r.ingredients.reduce((a, g) => a + g.items.length, 0);
+  const dense = count > 18 ? " dense2" : count > 12 ? " dense" : "";
   return wrap(`
-    <h3 class="section">Ингредиенты</h3>
+    <div class="ingpage${dense}">
+    <h3 class="section">${t.ingredients}</h3>
     ${groups}
     ${slip}
-    <div class="equip"><b>Понадобится:</b> ${r.equip}</div>
+    <div class="equip"><b>${t.need}</b> ${r.equip}</div>
+    </div>
   `, n);
 }
 
-function stepsPage(r, page, startNo, n) {
-  const items = page.steps.map(([h, t], i) => `
-    <li><div class="num">${startNo + i}</div><div><h5>${h}</h5><p>${t}</p></div></li>`).join("");
+function stepsPage(rec, page, startNo, n) {
+  const r = R(rec);
+  const items = page.steps.map(([h, tx], i) => `
+    <li><div class="num">${startNo + i}</div><div><h5>${h}</h5><p>${tx}</p></div></li>`).join("");
   return wrap(`
     <div class="runhead">${r.name}</div>
     <h3 class="section">${page.title}</h3>
@@ -312,70 +85,99 @@ function stepsPage(r, page, startNo, n) {
   `, n);
 }
 
-function tipsPage(r, n) {
+function tipsPage(rec, n) {
+  const r = R(rec), t = T();
   return wrap(`
     <div class="runhead">${r.name}</div>
-    <h3 class="section">Нюансы и хитрости</h3>
-    <ul class="tips">${r.tips.map(t => `<li>${t}</li>`).join("")}</ul>
-    <div class="source"><b>Источник.</b> ${r.source}</div>
+    <h3 class="section">${t.tips}</h3>
+    <ul class="tips">${r.tips.map(x => `<li>${x}</li>`).join("")}</ul>
+    <div class="source"><b>${t.source}</b> ${r.source}</div>
   `, n);
 }
 
-function endPage(r, n) {
-  return wrap(`<div class="end">${sk(r.sketch)}<h3>${r.toast}</h3><p>✦ ✦ ✦</p></div>`, n);
+function endPage(rec, n) {
+  const r = R(rec);
+  return wrap(`<div class="end">${sk(rec.sketch)}<h3>${r.toast}</h3><p>✦ ✦ ✦</p></div>`, n);
 }
 
-function buildPages(r, ri) {
+function buildPages(rec, ri) {
   let n = 1;
-  const pages = [coverPage(r, n++, ri), ingredientsPage(r, n++)];
+  const r = R(rec);
+  const pages = [coverPage(rec, n++, ri), ingredientsPage(rec, n++)];
   let stepNo = 1;
-  r.stepPages.forEach(p => { pages.push(stepsPage(r, p, stepNo, n++)); stepNo += p.steps.length; });
-  pages.push(tipsPage(r, n++));
-  if (pages.length % 2) pages.push(endPage(r, n++));
+  r.stepPages.forEach(p => { pages.push(stepsPage(rec, p, stepNo, n++)); stepNo += p.steps.length; });
+  pages.push(tipsPage(rec, n++));
+  if (pages.length % 2) pages.push(endPage(rec, n++));
   return pages;
 }
 
-/* Собираем "развороты" (две страницы рядом) для всех рецептов */
-const spreads = [];
-const firstSpread = [];
-recipes.forEach((r, ri) => {
-  firstSpread[ri] = spreads.length;
-  const pages = buildPages(r, ri);
-  for (let k = 0; k < pages.length; k += 2) {
-    spreads.push({ ri, left: pages[k], right: pages[k + 1], idx: k / 2, total: pages.length / 2 });
-  }
-});
+let spreads = [];
+let firstSpread = [];
+function buildSpreads() {
+  spreads = []; firstSpread = [];
+  RECIPES.forEach((rec, ri) => {
+    firstSpread[ri] = spreads.length;
+    const pages = buildPages(rec, ri);
+    for (let k = 0; k < pages.length; k += 2) {
+      spreads.push({ ri, left: pages[k], right: pages[k + 1], idx: k / 2, total: pages.length / 2 });
+    }
+  });
+}
 
-/* =====================================================================
-   ШАГ 3. ПЕРЕВОРОТ СТРАНИЦ
-   ===================================================================== */
-const pageL = document.getElementById("pageL");
-const pageR = document.getElementById("pageR");
-const leaf = document.getElementById("leaf");
-const leafFront = document.getElementById("leafFront");
-const leafBack = document.getElementById("leafBack");
-const thumbsBox = document.getElementById("thumbs");
-const prevBtn = document.getElementById("prev");
-const nextBtn = document.getElementById("next");
-const label = document.getElementById("folioLabel");
+/* ---------- элементы ---------- */
+const $ = id => document.getElementById(id);
+const pageL = $("pageL"), pageR = $("pageR");
+const leaf = $("leaf"), leafFront = $("leafFront"), leafBack = $("leafBack");
+const thumbsBox = $("thumbs");
+const prevBtn = $("prev"), nextBtn = $("next");
+const label = $("folioLabel");
+const book = $("book"), bookwrap = $("bookwrap");
+const bmRibbon = $("bmRibbon"), bmBtn = $("bmBtn");
 
 let cur = 0;
 let busy = false;
-const FLIP_MS = 950;   // должно совпадать с .95s в CSS
-
+const FLIP_MS = 950;          // должно совпадать с .95s в CSS
+const BOOK_W = 1100, BOOK_H = 760;   // фиксированный размер книги в пикселях
 const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
 
+/* ---------- закладка ---------- */
+let bookmark = (() => {
+  const v = parseInt(store.get("rb_bookmark"), 10);
+  return Number.isInteger(v) ? v : null;
+})();
+
+function renderBookmark() {
+  const t = T();
+  if (bookmark !== null && (bookmark < 0 || bookmark >= spreads.length)) bookmark = null;
+  const has = bookmark !== null;
+  const here = has && bookmark === cur;
+  bmRibbon.hidden = !has;
+  bmRibbon.classList.toggle("here", here);
+  bmRibbon.title = here ? t.bmHere : t.bmGo;
+  bmRibbon.setAttribute("aria-label", bmRibbon.title);
+  bmBtn.textContent = here ? t.bmRemove : t.bmSet;
+}
+
+bmBtn.addEventListener("click", () => {
+  if (bookmark === cur) { bookmark = null; store.del("rb_bookmark"); }
+  else { bookmark = cur; store.set("rb_bookmark", String(cur)); }
+  renderBookmark();
+});
+bmRibbon.addEventListener("click", () => { if (bookmark !== null && bookmark !== cur) go(bookmark); });
+
+/* ---------- показ страниц ---------- */
 function showStatic(i) {
   pageL.innerHTML = spreads[i].left;
   pageR.innerHTML = spreads[i].right;
 }
 
 function updateUI() {
-  const s = spreads[cur];
+  const s = spreads[cur], t = T();
   document.querySelectorAll(".thumb").forEach((el, idx) => el.classList.toggle("active", idx === s.ri));
-  label.textContent = `Блюдо ${s.ri + 1} из ${recipes.length} · разворот ${s.idx + 1} из ${s.total}`;
+  label.textContent = t.folio(s.ri + 1, RECIPES.length, s.idx + 1, s.total);
   prevBtn.disabled = cur === 0;
   nextBtn.disabled = cur === spreads.length - 1;
+  renderBookmark();
 }
 
 function go(i) {
@@ -388,7 +190,7 @@ function go(i) {
     cur = i; showStatic(i);
     [pageL, pageR].forEach(p => { p.classList.remove("fadein"); void p.offsetWidth; p.classList.add("fadein"); });
     updateUI(); busy = false;
-    document.querySelector(".book").scrollIntoView({ behavior: "smooth", block: "start" });
+    bookwrap.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
 
@@ -396,9 +198,9 @@ function go(i) {
   leaf.style.display = "block";
 
   if (forward) {
-    leafFront.innerHTML = o.right;      // старая правая страница отгибается...
-    leafBack.innerHTML  = nw.left;      // ...и её оборот становится новой левой
-    pageR.innerHTML     = nw.right;     // новая правая уже лежит под листом
+    leafFront.innerHTML = o.right;
+    leafBack.innerHTML  = nw.left;
+    pageR.innerHTML     = nw.right;
     leaf.style.transform = "rotateY(0deg)";
     void leaf.offsetWidth;
     leaf.style.transition = "";
@@ -423,18 +225,58 @@ function finish(i) {
   busy = false;
 }
 
-/* =====================================================================
-   ШАГ 4. ЗАПУСК
-   ===================================================================== */
-recipes.forEach((r, ri) => {
-  const b = document.createElement("button");
-  b.className = "thumb";
-  b.innerHTML = `
-    <div class="timg">${sk(r.sketch)}<img src="${r.img}" alt="" onerror="this.remove()"></div>
-    ${r.name}`;
-  b.addEventListener("click", () => go(firstSpread[ri]));
-  thumbsBox.appendChild(b);
-});
+/* ---------- масштаб: книга всегда одного размера, меняется только масштаб ---------- */
+function fit() {
+  if (isMobile()) {
+    bookwrap.style.width = bookwrap.style.height = "";
+    book.style.transform = "";
+    return;
+  }
+  const s = Math.min(1, (window.innerWidth - 24) / BOOK_W);
+  bookwrap.style.width = Math.round(BOOK_W * s) + "px";
+  bookwrap.style.height = Math.round(BOOK_H * s) + "px";
+  book.style.transform = `scale(${s})`;
+}
+window.addEventListener("resize", fit);
+
+/* ---------- язык: применяем тексты ---------- */
+const FLAG_BTNS = document.querySelectorAll(".lang button");
+
+function applyLang(newLang) {
+  lang = newLang;
+  store.set("rb_lang", lang);
+  const t = T();
+  document.documentElement.lang = t.htmlLang;
+  document.title = t.pageTitle;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t[el.dataset.t]; });
+  FLAG_BTNS.forEach(b => {
+    const on = b.dataset.lang === lang;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+
+  buildSpreads();
+  buildThumbs();
+  if (!busy) showStatic(cur);
+  updateUI();
+}
+
+function buildThumbs() {
+  thumbsBox.innerHTML = "";
+  RECIPES.forEach((rec, ri) => {
+    const b = document.createElement("button");
+    b.className = "thumb";
+    b.innerHTML = `
+      <div class="timg">${sk(rec.sketch)}<img src="${rec.img}" alt="" onerror="this.remove()"></div>
+      ${R(rec).name}`;
+    b.addEventListener("click", () => go(firstSpread[ri]));
+    thumbsBox.appendChild(b);
+  });
+}
+
+FLAG_BTNS.forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.lang !== lang && !busy) applyLang(b.dataset.lang);
+}));
 
 prevBtn.addEventListener("click", () => go(cur - 1));
 nextBtn.addEventListener("click", () => go(cur + 1));
@@ -443,13 +285,8 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") go(cur + 1);
 });
 
-showStatic(cur);
-updateUI();
-document.querySelectorAll(".lang-btn").forEach(button => {
-    button.addEventListener("click", () => {
-        setLanguage(button.dataset.lang);
-    });
-});
-
-// Загружаем сохранённый язык
-setLanguage(currentLang);
+/* ---------- запуск ---------- */
+buildSpreads();
+if (bookmark !== null && bookmark >= 0 && bookmark < spreads.length) cur = bookmark;  // открываем на закладке
+applyLang(lang);
+fit();

@@ -33,6 +33,17 @@
   }
   header, .book, .nav, .strip { position: relative; z-index: 1; }
 
+  /* ================= ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ ================= */
+  .lang { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
+  .lang button {
+    width: 46px; height: 32px; padding: 3px; cursor: pointer;
+    background: #1c130c; border: 1px solid #5a432b; border-radius: 5px;
+    opacity: .6; transition: opacity .2s, transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .lang button svg { display: block; width: 100%; height: 100%; border-radius: 2px; }
+  .lang button:hover { opacity: 1; transform: translateY(-2px); }
+  .lang button.on { opacity: 1; border-color: #d2a85a; box-shadow: 0 0 0 1px #d2a85a, 0 0 12px rgba(210,168,90,.4); }
+
   /* ================= ШАПКА ================= */
   header { width: min(96vw, 1100px); text-align: center; margin-bottom: 18px; }
   header h1 {
@@ -46,10 +57,15 @@
   header .orn { color: var(--gold); letter-spacing: .6em; font-size: 14px; margin-top: 4px; }
 
   /* ================= КНИГА (кожаный переплёт) ================= */
+  /* Книга имеет ФИКСИРОВАННЫЙ размер 1100×760 px. На узких экранах её
+     пропорционально уменьшает скрипт (функция fit), поэтому внутри
+     ничего не "плывёт" и не меняет размер при перелистывании. */
+  .bookwrap { position: relative; z-index: 1; width: 1100px; height: 760px; max-width: 100%; }
   .book {
-    width: min(96vw, 1100px);
-    aspect-ratio: 1.45;
-    font-size: clamp(9px, 1.25vw, 14.5px);
+    position: absolute; top: 0; left: 0;
+    width: 1100px; height: 760px;
+    transform-origin: top left;
+    font-size: 14px;
     padding: 1.3em;
     border-radius: 1em;
     background-color: #2a1b10;
@@ -69,17 +85,24 @@
   .corner.tr { top: .3em; right: .3em; border-left: 0; border-bottom: 0; border-top-right-radius: .8em; }
   .corner.bl { bottom: .3em; left: .3em; border-right: 0; border-top: 0; border-bottom-left-radius: .8em; }
   .corner.br { bottom: .3em; right: .3em; border-left: 0; border-top: 0; border-bottom-right-radius: .8em; }
+  /* Закладка-ленточка: видна только если закладка поставлена */
   .ribbon {
-    position: absolute; left: calc(50% + 3em); bottom: -2.3em; width: 1.2em; height: 3.4em; z-index: 6;
+    position: absolute; left: calc(50% + 3em); bottom: -2.3em; width: 1.4em; height: 3.4em; z-index: 6;
+    padding: 0; border: 0; cursor: pointer;
     background: linear-gradient(90deg, #6e1d13, #9c3123, #6e1d13);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+    transition: height .45s cubic-bezier(.3,.7,.3,1), bottom .45s cubic-bezier(.3,.7,.3,1), filter .2s;
+    filter: saturate(.55) brightness(.85);
   }
+  .ribbon[hidden] { display: none; }
+  .ribbon:hover { filter: none; }
+  .ribbon.here { height: 4.6em; bottom: -3.5em; filter: none; }
 
-  .spread { position: relative; height: 100%; display: grid; grid-template-columns: 1fr 1fr; perspective: 2600px; }
+  .spread { position: relative; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); perspective: 2600px; }
 
   /* ================= БУМАЖНЫЕ СТРАНИЦЫ ================= */
   .page {
-    position: relative; overflow: hidden;
+    position: relative; overflow: hidden; min-height: 0; height: 100%;
     padding: 2em 2.3em 2.6em;
     color: var(--ink);
     background-color: #dcc592;
@@ -220,6 +243,18 @@
   }
   .equip b { font-family: 'Old Standard TT', serif; font-style: italic; font-weight: 400; color: var(--red); }
 
+
+  /* Компактные страницы ингредиентов (много строк) */
+  .ingpage.dense ul.ing li  { font-size: 1.18em; line-height: 1.02; padding: .02em 0; }
+  .ingpage.dense h4.grp     { margin: .55em 0 .1em; font-size: 1.02em; }
+  .ingpage.dense .equip     { margin-top: .8em; padding: .5em .8em .5em; font-size: .92em; line-height: 1.2; }
+  .ingpage.dense .measures  { margin: .7em 0 .1em; }
+  .ingpage.dense2 ul.ing li { font-size: 1.04em; line-height: 1; padding: 0; }
+  .ingpage.dense2 h4.grp    { margin: .4em 0 .05em; font-size: .95em; }
+  .ingpage.dense2 .equip    { margin-top: .6em; padding: .4em .7em; font-size: .84em; line-height: 1.15; }
+  .ingpage.dense2 .measures { margin: .5em 0 .1em; }
+  .ingpage.dense2 .measures .slip, .ingpage.dense .measures .slip { font-size: .85em; }
+
   /* ================= ШАГИ ================= */
   ol.steps { list-style: none; margin: 0; padding: 0; }
   ol.steps li { display: flex; gap: .85em; margin-bottom: .95em; }
@@ -256,7 +291,7 @@
   .face.back { transform: rotateY(180deg); }
 
   /* ================= НАВИГАЦИЯ И ЛЕНТА ================= */
-  .nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 34px; flex-wrap: wrap; }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 64px; flex-wrap: wrap; }
   .nav button {
     background: linear-gradient(#2a1b10, #1a110a); color: #e0cfa6;
     border: 1px solid #5a432b; padding: 9px 20px; border-radius: 5px; cursor: pointer;
@@ -264,6 +299,7 @@
   }
   .nav button:hover:not(:disabled) { border-color: #d2a85a; }
   .nav button:disabled { opacity: .35; cursor: default; }
+  .nav .bm-btn { border-color: #7a3a2a; }
   #folioLabel { font-family: 'Old Standard TT', serif; font-style: italic; color: #b39a6c; font-size: 15px; min-width: 240px; text-align: center; }
 
   .strip {
@@ -284,8 +320,11 @@
 
   /* ================= ТЕЛЕФОНЫ И ПЛАНШЕТЫ ================= */
   @media (max-width: 900px) {
-    .book { aspect-ratio: auto; font-size: 15px; padding: .9em; }
-    .spread { grid-template-columns: 1fr; }
+    .bookwrap { width: min(96vw, 1100px); height: auto; }
+    .book { position: relative; width: 100%; height: auto; transform: none !important; font-size: 15px; padding: .9em; }
+    .nav { margin-top: 40px; }
+    .spread { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
+    .page { height: auto; }
     .leaf { display: none !important; }
     .page.left  { border-radius: .5em .5em 0 0; }
     .page.right { border-radius: 0 0 .5em .5em; }
@@ -294,43 +333,3 @@
     .end { height: auto; padding: 2em 0; }
     .ribbon, .doodle.hide-m { display: none; }
   }
-
-/* ================= ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА ================= */
-
-.language-switch {
-  display: flex;
-  justify-content: flex-end;
-  gap: 7px;
-  margin-bottom: 12px;
-}
-
-.lang-btn {
-  background: linear-gradient(#2a1b10, #1a110a);
-  color: #b39a6c;
-  border: 1px solid #5a432b;
-  padding: 6px 13px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: 'Old Standard TT', serif;
-  font-size: 13px;
-  letter-spacing: .08em;
-  transition: .2s;
-}
-
-.lang-btn:hover {
-  border-color: #d2a85a;
-  color: #ecdcb8;
-}
-
-.lang-btn.active {
-  background: #8a2a1d;
-  color: #f0dfb8;
-  border-color: #b08a4f;
-  box-shadow: 0 0 8px rgba(176,138,79,.3);
-}
-
-@media (max-width: 500px) {
-  .language-switch {
-    justify-content: center;
-  }
-}

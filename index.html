@@ -91,22 +91,26 @@
 </div>
 
 <header>
-  <div class="language-switch">
-    <button class="lang-btn active" data-lang="ru">RU</button>
-    <button class="lang-btn" data-lang="en">EN</button>
-    <button class="lang-btn" data-lang="pl">PL</button>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="ru" title="Русский" aria-label="Русский">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039A6"/><rect y="13.33" width="30" height="6.67" fill="#D52B1E"/></svg>
+    </button>
+    <button type="button" data-lang="en" title="English" aria-label="English">
+      <svg viewBox="0 0 60 40" aria-hidden="true"><clipPath id="gbclip"><rect width="60" height="40"/></clipPath><g clip-path="url(#gbclip)"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="8"/></g></svg>
+    </button>
+    <button type="button" data-lang="pl" title="Polski" aria-label="Polski">
+      <svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/></svg>
+    </button>
   </div>
-
-  <h1 data-i18n="siteTitle">Книга рецептов</h1>
-  <p data-i18n="siteSubtitle">
-    Проверенные временем блюда и их секреты
-  </p>
+  <h1 data-t="title">Книга рецептов</h1>
+  <p data-t="tagline">Проверенные временем блюда и их секреты</p>
   <div class="orn">✦ ✦ ✦</div>
 </header>
 
-<main class="book">
+<div class="bookwrap" id="bookwrap">
+<main class="book" id="book">
   <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-  <div class="ribbon"></div>
+  <button type="button" class="ribbon" id="bmRibbon" hidden></button>
   <div class="spread" id="spread">
     <div class="page left"  id="pageL"></div>
     <div class="page right" id="pageR"></div>
@@ -116,23 +120,21 @@
     </div>
   </div>
 </main>
+</div>
 
 <div class="nav">
-  <button id="prev" data-i18n="prev">← Назад</button>
+  <button id="prev" data-t="prev">← Назад</button>
   <span id="folioLabel"></span>
-  <button id="next" data-i18n="next">Дальше →</button>
+  <button id="next" data-t="next">Дальше →</button>
+  <button id="bmBtn" class="bm-btn" type="button"></button>
 </div>
 
 <section class="strip">
-  <h2 data-i18n="contents">Оглавление</h2>
+  <h2 data-t="contents">Оглавление</h2>
   <div class="thumbs" id="thumbs"></div>
 </section>
 
-<section class="strip">
-  <h2>Оглавление</h2>
-  <div class="thumbs" id="thumbs"></div>
-</section>
-
+<script src="recipes.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
