@@ -294,3 +294,43 @@
     .end { height: auto; padding: 2em 0; }
     .ribbon, .doodle.hide-m { display: none; }
   }
+
+/* ================= ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА ================= */
+
+.language-switch {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.lang-btn {
+  background: linear-gradient(#2a1b10, #1a110a);
+  color: #b39a6c;
+  border: 1px solid #5a432b;
+  padding: 6px 13px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: 'Old Standard TT', serif;
+  font-size: 13px;
+  letter-spacing: .08em;
+  transition: .2s;
+}
+
+.lang-btn:hover {
+  border-color: #d2a85a;
+  color: #ecdcb8;
+}
+
+.lang-btn.active {
+  background: #8a2a1d;
+  color: #f0dfb8;
+  border-color: #b08a4f;
+  box-shadow: 0 0 8px rgba(176,138,79,.3);
+}
+
+@media (max-width: 500px) {
+  .language-switch {
+    justify-content: center;
+  }
+}
