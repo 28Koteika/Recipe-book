@@ -1,3 +1,57 @@
+
+// Текущий язык сайта
+let currentLang = localStorage.getItem("language") || "ru";
+
+// Переводы интерфейса
+const translations = {
+    ru: {
+        siteTitle: "Книга рецептов",
+        siteSubtitle: "Проверенные временем блюда и их секреты",
+        prev: "← Назад",
+        next: "Дальше →",
+        contents: "Оглавление"
+    },
+
+    en: {
+        siteTitle: "Recipe Book",
+        siteSubtitle: "Time-tested dishes and their secrets",
+        prev: "← Previous",
+        next: "Next →",
+        contents: "Contents"
+    },
+
+    pl: {
+        siteTitle: "Książka kucharska",
+        siteSubtitle: "Sprawdzone przepisy i ich sekrety",
+        prev: "← Wstecz",
+        next: "Dalej →",
+        contents: "Spis treści"
+    }
+};
+function setLanguage(lang) {
+    currentLang = lang;
+
+    localStorage.setItem("language", lang);
+
+    // Переводим элементы HTML
+    document.querySelectorAll("[data-i18n]").forEach(element => {
+        const key = element.dataset.i18n;
+
+        if (translations[lang][key]) {
+            element.textContent = translations[lang][key];
+        }
+    });
+
+    // Обновляем активную кнопку
+    document.querySelectorAll(".lang-btn").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.lang === lang
+        );
+    });
+
+    // Здесь позже подключим обновление рецептов
+}
 /* =====================================================================
    ШАГ 1. ВАШИ РЕЦЕПТЫ
    Чтобы добавить блюдо — скопируйте один блок { ... } целиком, вставьте
@@ -391,3 +445,11 @@ document.addEventListener("keydown", e => {
 
 showStatic(cur);
 updateUI();
+document.querySelectorAll(".lang-btn").forEach(button => {
+    button.addEventListener("click", () => {
+        setLanguage(button.dataset.lang);
+    });
+});
+
+// Загружаем сохранённый язык
+setLanguage(currentLang);
